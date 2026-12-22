@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "claudebridge",
   "name": "ClaudeBridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "execution": "trusted-worker",
   "description": "Compact ClaudeBridge panel for ORCA's right sidebar: review and approve tasks, see live agents, and give managers a read-only team view.",
   "license": "MIT",
@@ -37,7 +37,7 @@
         "type": "string",
         "default": "",
         "maxLength": 2048,
-        "placeholder": "https://claudebridge-backend.onrender.com"
+        "placeholder": "https://claudebridge-backend-sg.onrender.com"
       },
       {
         "key": "notifyOnReview",

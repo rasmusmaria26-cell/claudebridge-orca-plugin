@@ -192,6 +192,22 @@ var Upstream = class {
     await this.login(body.email, body.password, target);
     return { workspace_id: typeof res?.workspace?.id === "string" ? res.workspace.id : void 0 };
   }
+  /** Public sign-up rules of a server (pre-login, so it takes an explicit target like previewInvite). */
+  async authConfig(server) {
+    const target = server ?? this.server;
+    if (!target) throw new UpstreamError("no_server", "No server configured");
+    return this.raw("GET", "/auth/config", void 0, void 0, target);
+  }
+  /**
+   * Creates an account and signs in with the same credentials. Neither the password nor the invite code is
+   * kept: they live only in this call. A failure leaves any existing session and server untouched.
+   */
+  async signup(body, server) {
+    const target = server ?? this.server;
+    if (!target) throw new UpstreamError("no_server", "No server configured");
+    await this.raw("POST", "/auth/signup", body, void 0, target);
+    await this.login(body.email, body.password, target);
+  }
   async logout() {
     const rt = this.refreshToken;
     this.clearMemory();
@@ -224,7 +240,7 @@ var Upstream = class {
     return p;
   }
   post(path, body) {
-    if (path === "/auth/login" || path === "/auth/refresh" || path === "/auth/logout") {
+    if (path === "/auth/login" || path === "/auth/signup" || path === "/auth/refresh" || path === "/auth/logout") {
       return this.raw("POST", path, body);
     }
     if (path === "/auth/change-password" || path === "/auth/logout-all") return this.authedOnce(path, body);
@@ -748,6 +764,28 @@ function parseJoinInviteInput(input) {
     ...displayName ? { displayName: displayName.trim() } : {}
   };
 }
+function parseSignupInput(input) {
+  const o = requireObject(input, ["email", "password", "displayName", "inviteCode", "serverUrl"]);
+  const email = requireString("email", o.email, 320).trim();
+  const password = requireString("password", o.password, 128);
+  if (password.length < 12) throw invalid("password must be at least 12 characters");
+  const displayName = requireString("displayName", o.displayName, 120).trim();
+  if (!displayName) throw invalid("displayName is required");
+  const inviteCode = optionalString("inviteCode", o.inviteCode, 200)?.trim();
+  const serverUrl = optionalString("serverUrl", o.serverUrl, 2048);
+  return {
+    email,
+    password,
+    displayName,
+    ...inviteCode ? { inviteCode } : {},
+    ...serverUrl ? { serverUrl } : {}
+  };
+}
+function parseAuthConfigInput(input) {
+  const o = requireObject(input ?? {}, ["serverUrl"]);
+  const serverUrl = optionalString("serverUrl", o.serverUrl, 2048);
+  return serverUrl ? { serverUrl } : {};
+}
 var MEMORY_CATEGORIES = /* @__PURE__ */ new Set(["project_context", "architecture", "discovery", "task_finding", "lesson_learned"]);
 function parseMemorySearchInput(input) {
   const o = requireObject(input, ["q", "projectId", "category", "limit"]);
@@ -1065,6 +1103,34 @@ function createHandlers(deps) {
       const url = resolveOptionalServer(rawUrl);
       if (!url && !upstream.serverUrl()) throw invalid("serverUrl is required");
       await upstream.login(email, password, url ?? void 0);
+      realtime.stop();
+      resetState();
+      await persistServer(url);
+      return loadSession();
+    },
+    // Public sign-up rules, so the form can show the right fields. Any failure answers with permissive
+    // defaults flagged `unknown`: the server stays the authority and the form still works offline-ish.
+    "cb.authConfig": async (input) => {
+      const r = parseAuthConfigInput(input);
+      await init();
+      const url = resolveOptionalServer(r.serverUrl);
+      if (!url && !upstream.serverUrl()) throw invalid("serverUrl is required");
+      try {
+        const c = await upstream.authConfig(url ?? void 0);
+        return { signup_enabled: c?.signup_enabled !== false, invite_code_required: c?.invite_code_required === true, unknown: false };
+      } catch {
+        return { signup_enabled: true, invite_code_required: false, unknown: true };
+      }
+    },
+    "cb.signup": async (input) => {
+      const r = parseSignupInput(input);
+      await init();
+      const url = resolveOptionalServer(r.serverUrl);
+      if (!url && !upstream.serverUrl()) throw invalid("serverUrl is required");
+      await upstream.signup(
+        { email: r.email, password: r.password, display_name: r.displayName, ...r.inviteCode ? { invite_code: r.inviteCode } : {} },
+        url ?? void 0
+      );
       realtime.stop();
       resetState();
       await persistServer(url);

@@ -19,7 +19,7 @@ A compact [ClaudeBridge](https://github.com/rasmusmaria26-cell/claudebridge) pan
 orca plugin install rasmusmaria26-cell/claudebridge-orca-plugin
 ```
 
-Requires ORCA 1.4.291 or newer. ORCA will **ask for your approval** before it starts the plugin, because it runs code (`execution: trusted-worker`, see below). Review the list and approve only if you are comfortable. Sign in from the panel with your ClaudeBridge email and password; choose **Local** (`http://127.0.0.1:8010`) or **Hosted** (your `https://` server).
+Requires ORCA 1.4.291 or newer. ORCA will **ask for your approval** before it starts the plugin, because it runs code (`execution: trusted-worker`, see below). Review the list and approve only if you are comfortable. New here? **Create an account** right in the panel, or sign in with your ClaudeBridge email and password. Choose **Local** (`http://127.0.0.1:8010`) or **Hosted**: one click fills in the official hosted server, or type your own `https://` server. Nothing is sent to a server until you pick it.
 
 ## What access it asks for
 
