@@ -1,0 +1,99 @@
+{
+  "manifestVersion": 2,
+  "id": "claudebridge",
+  "name": "ClaudeBridge",
+  "version": "0.1.0",
+  "execution": "trusted-worker",
+  "description": "Compact ClaudeBridge panel for ORCA's right sidebar: review and approve tasks, see live agents, and give managers a read-only team view.",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "pluginApi": 1,
+  "main": "worker.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "panel",
+        "title": "ClaudeBridge",
+        "icon": "agent",
+        "entry": "panel/index.html"
+      }
+    ],
+    "settings": [
+      {
+        "key": "server",
+        "title": "ClaudeBridge server URL",
+        "description": "http:// is accepted only for localhost and 127.0.0.1; any other server must use https://.",
+        "type": "string",
+        "default": "http://127.0.0.1:8010",
+        "maxLength": 2048,
+        "placeholder": "https://claudebridge.example.com"
+      },
+      {
+        "key": "hostedServer",
+        "title": "Hosted ClaudeBridge server URL",
+        "description": "Remembered automatically after you sign in to a hosted server; you can also set it here. Must be https://.",
+        "type": "string",
+        "default": "",
+        "maxLength": 2048,
+        "placeholder": "https://claudebridge-backend.onrender.com"
+      },
+      {
+        "key": "notifyOnReview",
+        "title": "Notify when a task needs review",
+        "description": "Show a desktop notification when a task is submitted for review. Not shown in the read-only manager view.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "notifyOnMessages",
+        "title": "Notify on new messages",
+        "description": "Show a desktop notification when someone sends you a message: direct messages, @mentions and channel or group messages. Not shown for the conversation you are looking at or for your own messages.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "notifyOnChannelMessages",
+        "title": "Notify on channel and group messages",
+        "description": "Include ordinary channel and group messages (at most one alert every 30 seconds). Turn off to be alerted only for direct messages and @mentions.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "notifyOnApprovals",
+        "title": "Notify when an action needs approval",
+        "description": "Show a desktop notification when an agent requests approval for a risky action. Not shown in the read-only manager view.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "notifyOnReminders",
+        "title": "Notify when a reminder is due",
+        "description": "Show a desktop notification when one of your own reminders comes due.",
+        "type": "boolean",
+        "default": true
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "secrets:own"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "notifications:show"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    }
+  ]
+}
